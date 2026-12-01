@@ -41,13 +41,22 @@ export class CommandPayloadComponent implements OnInit, OnDestroy {
     this.commandPayload.unsubscribeModelFromForm();
   }
 
-  // TODO: Importing a CommandPayload model does not allow editing the schema
-  //       Because the models are deserialized directly, the factory methods are not called when importing
-  //       a model and so the SchemaFormControl value isn't set for `openSchemaEditor()`.
   private setSchemaDropDown(): void {
-    let schema = typeof this.commandPayload.model?.schema === 'string' ? this.commandPayload.model.schema : this.commandPayload.model.schema["@type"];
+    const schema = this.commandPayload.model?.schema;
     if (!schema) return;
-    this.schemaDropDownControl?.setValue(schema.toLocaleLowerCase());
+
+    if (typeof schema === 'string') {
+      this.schemaDropDownControl.setValue(schema.toLocaleLowerCase());
+      return;
+    }
+
+    // Imported (or previously edited) complex schemas are plain models, so build the
+    // schema form control from the model to make "Edit Schema" work.
+    const types: string | Array<string> = schema["@type"];
+    const type = Array.isArray(types) ? types[0] : types;
+    if (!type) return;
+    this.schemaDropDownControl.setValue(type.toLocaleLowerCase());
+    this.schemaFormControl = this._schemaService.getSchemaFormControl(schema);
   }
 
   public getSchemaTypes(): Array<string> {
