@@ -81,7 +81,7 @@ export class CommandComponent implements OnInit, OnDestroy {
   public openRequestSchemaEditor(): void {
     this.dialog
       .open(CommandPayloadComponent, {
-        data: this.responseFormControl,
+        data: this.requestFormControl,
         height: "60%",
         width: "50%"
       })
